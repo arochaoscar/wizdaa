@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.db
+.env
+
+# Project-specific exclusions
+ExampleHR_-_take_home_exercise.pdf
+*.zip
+.playwright-mcp/
+*.png

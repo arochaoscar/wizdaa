@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  time-off-service:
+    build:
+      context: ./time-off-service
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=production
+      - DATABASE_PATH=/app/data/timeoff.db
+      - HCM_BASE_URL=http://mock-hcm-server:3001
+      - HCM_TIMEOUT=5000
+      - TYPEORM_SYNCHRONIZE=true
+    volumes:
+      - sqlite-data:/app/data
+    networks:
+      - internal
+    depends_on:
+      mock-hcm-server:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    restart: unless-stopped
+
+  mock-hcm-server:
+    build:
+      context: ./mock-hcm-server
+      dockerfile: Dockerfile
+    ports:
+      - '3001:3001'
+    environment:
+      - NODE_ENV=production
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    restart: unless-stopped
+
+volumes:
+  sqlite-data:
+
+networks:
+  internal:
+    driver: bridge
